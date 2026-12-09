@@ -1,0 +1,732 @@
+DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduSmart AI 360° — Learn Smarter · Teach Better</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --primary: #4f46e5;
+      --primary-soft: #eef2ff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+    /* Left Sidebar */
+    aside {
+      width: 245px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 20px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff; display: grid; place-items: center; font-size: 1.2rem; font-weight: bold;
+    }
+    .brand-text h1 { font-size: 1.02rem; font-weight: 700; color: #1e1b4b; line-height: 1.2; }
+    .brand-text span { font-size: 0.63rem; font-weight: 700; letter-spacing: 0.5px; color: var(--muted); display: block; }
+
+    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-item {
+      display: flex; align-items: center; gap: 11px;
+      padding: 10px 12px; border-radius: 10px;
+      font-size: 0.9rem; font-weight: 500; color: #475569;
+      cursor: pointer; transition: 0.15s;
+    }
+    .nav-item:hover { background: #f8fafc; color: var(--primary); }
+    .nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .nav-icon { width: 20px; text-align: center; font-size: 1rem; }
+
+    .api-box {
+      margin-top: 16px; padding: 10px; background: #f8fafc;
+      border: 1px solid var(--border); border-radius: 10px;
+    }
+    .api-box label { font-size: 0.7rem; font-weight: 700; color: var(--muted); display: block; margin-bottom: 5px; }
+    .api-box input {
+      width: 100%; padding: 6px 8px; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 0.78rem; margin-bottom: 6px;
+    }
+    .api-box button {
+      width: 100%; padding: 6px; background: var(--primary); color: #fff;
+      border: none; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+
+    /* Main Content Area */
+    main { flex: 1; padding: 24px 32px; max-width: 1180px; overflow-y: auto; }
+
+    /* Top Filter Pills */
+    .top-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+    .pill-select {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 5px 12px; border-radius: 999px;
+      font-size: 0.73rem; font-weight: 700; color: #334155;
+      text-transform: uppercase; letter-spacing: 0.4px; cursor: pointer; outline: none;
+    }
+
+    .greeting h2 { font-size: 1.75rem; font-weight: 800; color: #0f172a; letter-spacing: -0.3px; }
+    .greeting p { font-size: 0.92rem; color: var(--muted); margin-top: 2px; margin-bottom: 20px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px 24px; box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    /* Snapshot Banner */
+    .snapshot-card { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .stat-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.6px; color: var(--muted); text-transform: uppercase; }
+    .stat-big { font-size: 1.35rem; font-weight: 700; color: #334155; margin-top: 4px; }
+    .stat-sub { font-size: 0.88rem; color: var(--muted); }
+
+    .ring-wrap { display: flex; align-items: center; gap: 14px; }
+    .ring {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: conic-gradient(var(--primary) calc(var(--pct, 20) * 1%), #e2e8f0 0);
+      display: grid; place-items: center;
+    }
+    .ring-inner {
+      width: 44px; height: 44px; border-radius: 50%; background: #fff;
+      display: grid; place-items: center; font-size: 0.78rem; font-weight: 700; color: #1e293b;
+    }
+
+    /* Two-column Stats Row */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-bottom: 24px; }
+    .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 85px; margin: 18px 0 14px; padding-bottom: 4px; border-bottom: 1px dashed #e2e8f0; }
+    .bar { flex: 1; background: #e2e8f0; border-radius: 4px 4px 0 0; min-height: 4px; transition: 0.3s; }
+    .bar.active { background: #a5b4fc; }
+    .mini-stats { display: flex; gap: 28px; }
+    .mini-stats div span { display: block; font-size: 0.68rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .mini-stats div strong { font-size: 1.15rem; color: #0f172a; }
+
+    /* Jump Back In Grid */
+    .section-title h3 { font-size: 1.08rem; font-weight: 700; color: #0f172a; }
+    .section-title p { font-size: 0.84rem; color: var(--muted); margin-bottom: 14px; }
+    .tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .tool-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s; box-shadow: var(--shadow);
+    }
+    .tool-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08); border-color: #cbd5e1; }
+    .tool-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: grid; place-items: center; color: #fff; font-size: 1.1rem; font-weight: bold; margin-bottom: 14px;
+    }
+    .tool-card h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 4px; color: #0f172a; }
+    .tool-card p { font-size: 0.8rem; color: var(--muted); line-height: 1.35; }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Form & Interactive Tool Elements */
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 9px 12px; border: 1px solid var(--border);
+      border-radius: 9px; font-size: 0.92rem; background: #fff;
+    }
+    .btn {
+      background: var(--primary); color: #fff; border: none;
+      padding: 10px 18px; border-radius: 9px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-ghost { background: #fff; color: var(--text); border: 1px solid var(--border); }
+
+    .output-box {
+      margin-top: 16px; padding: 16px; background: #f8fafc;
+      border: 1px solid var(--border); border-radius: 12px;
+      white-space: pre-wrap; font-size: 0.93rem; line-height: 1.6;
+    }
+
+    .q-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; background: #fff; }
+    .opt-btn {
+      display: block; width: 100%; text-align: left; padding: 9px 12px; margin-top: 7px;
+      border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; cursor: pointer;
+    }
+    .opt-btn.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; font-weight: 600; }
+    .opt-btn.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+    @media (max-width: 780px) {
+      body { flex-direction: column; }
+      aside { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+      .nav-list { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+      .nav-item { white-space: nowrap; }
+      main { padding: 18px; }
+    }
+
+    @media print {
+      aside, .top-pills, .no-print { display: none !important; }
+      body { background: #fff; }
+      main { padding: 0; max-width: 100%; }
+      .card, .q-card { box-shadow: none; border: 1px solid #000; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LEFT SIDEBAR -->
+  <aside>
+    <div class="brand">
+      <div class="brand-icon">🎓</div>
+      <div class="brand-text">
+        <h1>EduSmart AI 360°</h1>
+        <span>LEARN SMARTER · TEACH BETTER</span>
+      </div>
+    </div>
+
+    <ul class="nav-list">
+      <li class="nav-item active" data-view="overview" onclick="openView('overview')"><span class="nav-icon">⊞</span> Overview</li>
+      <li class="nav-item" data-view="tutor" onclick="openView('tutor')"><span class="nav-icon">🧠</span> AI Tutor</li>
+      <li class="nav-item" data-view="scan" onclick="openView('scan')"><span class="nav-icon">📷</span> Scan & Solve</li>
+      <li class="nav-item" data-view="notes" onclick="openView('notes')"><span class="nav-icon">📝</span> Smart Notes</li>
+      <li class="nav-item" data-view="quizzes" onclick="openView('quizzes')"><span class="nav-icon">☰</span> Quizzes</li>
+      <li class="nav-item" data-view="formula" onclick="openView('formula')"><span class="nav-icon">∑</span> Formula Lab</li>
+      <li class="nav-item" data-view="science" onclick="openView('science')"><span class="nav-icon">⚗</span> Science Lab</li>
+      <li class="nav-item" data-view="mindmap" onclick="openView('mindmap')"><span class="nav-icon">☍</span> Mind Maps</li>
+      <li class="nav-item" data-view="progress" onclick="openView('progress')"><span class="nav-icon">📈</span> My Progress</li>
+    </ul>
+
+    <div class="api-box">
+      <label>FREE GEMINI API KEY (OPTIONAL)</label>
+      <input type="password" id="apiKey" placeholder="Paste AIza... key" />
+      <button onclick="saveKey()">Save Free Key</button>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <main>
+    <!-- Top Class / Board / Language Pills -->
+    <div class="top-pills">
+      <select id="selClass" class="pill-select">
+        <option>CLASS 6</option><option>CLASS 7</option><option>CLASS 8</option>
+        <option>CLASS 9</option><option selected>CLASS 10</option>
+      </select>
+      <select id="selBoard" class="pill-select">
+        <option selected>BSE ODISHA</option>
+        <option>CBSE</option>
+        <option>ICSE</option>
+      </select>
+      <select id="selLang" class="pill-select">
+        <option selected>ODIA</option>
+        <option>ENGLISH</option>
+        <option>HINDI</option>
+      </select>
+    </div>
+
+    <!-- VIEW 1: OVERVIEW DASHBOARD -->
+    <section id="view-overview" class="view active">
+      <div class="greeting">
+        <h2 id="studentGreeting">govthighschoolkantamal, ready to learn?</h2>
+        <p>Good morning. Here is your learning snapshot.</p>
+      </div>
+
+      <!-- Average Score & Weekly Ring Card -->
+      <div class="card snapshot-card">
+        <div>
+          <div class="stat-label">AVERAGE SCORE</div>
+          <div class="stat-big" id="avgScoreText">No score yet</div>
+        </div>
+        <div class="stat-sub" id="avgScoreHint">Attempt two quizzes to see a trend</div>
+        <div class="ring-wrap">
+          <div class="ring" id="sessionRing" style="--pct:20"><div class="ring-inner" id="sessionPct">20%</div></div>
+          <div class="stat-sub" id="sessionWeekText">1 of 5 study sessions<br>this week</div>
+        </div>
+      </div>
+
+      <!-- Study Activity & Quiz Scores Row -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="stat-label">STUDY ACTIVITY</div>
+          <div class="stat-sub">Last 14 days</div>
+          <div class="bar-chart" id="activityBars"></div>
+          <div class="mini-stats">
+            <div><span>SESSIONS</span><strong id="statSessions">3</strong></div>
+            <div><span>TODAY</span><strong id="statToday">0</strong></div>
+            <div><span>BEST DAY</span><strong id="statBest">1</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="stat-label">QUIZ SCORES</div>
+          <div class="stat-sub">Most recent attempts</div>
+          <div style="height:85px; display:flex; align-items:center; color:var(--muted); font-size:0.88rem;" id="recentScoreMsg">
+            Take a quiz and your score trend appears here.
+          </div>
+          <div class="mini-stats">
+            <div><span>QUIZZES</span><strong id="statQuizzes">0</strong></div>
+            <div><span>NOTES</span><strong id="statNotes">1</strong></div>
+            <div><span>DOUBTS</span><strong id="statDoubts">2</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jump Back In 8-Card Grid -->
+      <div class="section-title">
+        <h3>Jump back in</h3>
+        <p>AI tools aligned to your class and board</p>
+      </div>
+      <div class="tools-grid">
+        <div class="tool-card" onclick="openView('tutor')">
+          <div class="tool-icon" style="background:#4f46e5;">🧠</div>
+          <h4>AI Tutor</h4>
+          <p>Step-by-step help in 3 languages</p>
+        </div>
+        <div class="tool-card" onclick="openView('scan')">
+          <div class="tool-icon" style="background:#9333ea;">📷</div>
+          <h4>Scan & Solve</h4>
+          <p>Photograph a question for help</p>
+        </div>
+        <div class="tool-card" onclick="openView('notes')">
+          <div class="tool-icon" style="background:#0891b2;">📝</div>
+          <h4>Smart Notes</h4>
+          <p>Turn any topic into notes</p>
+        </div>
+        <div class="tool-card" onclick="openView('quizzes')">
+          <div class="tool-icon" style="background:#2563eb;">☰</div>
+          <h4>Quizzes</h4>
+          <p>MCQ, short and long practice</p>
+        </div>
+        <div class="tool-card" onclick="openView('formula')">
+          <div class="tool-icon" style="background:#10b981;">∑</div>
+          <h4>Formula Lab</h4>
+          <p>Formula library and solver</p>
+        </div>
+        <div class="tool-card" onclick="openView('science')">
+          <div class="tool-icon" style="background:#f97316;">⚗</div>
+          <h4>Science Lab</h4>
+          <p>Experiments explained simply</p>
+        </div>
+        <div class="tool-card" onclick="openView('mindmap')">
+          <div class="tool-icon" style="background:#a855f7;">☍</div>
+          <h4>Mind Maps</h4>
+          <p>Revise a chapter at a glance</p>
+        </div>
+        <div class="tool-card" onclick="openView('progress')">
+          <div class="tool-icon" style="background:#3b82f6;">📈</div>
+          <h4>My Progress</h4>
+          <p>See where you stand</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: AI TUTOR -->
+    <section id="view-tutor" class="view">
+      <div class="card">
+        <h3>AI Tutor — Step-by-Step Doubt Solver</h3>
+        <p class="stat-sub" style="margin-bottom:14px;">Get clear answers aligned to your selected Class, Board, and Language.</p>
+        <div class="field">
+          <label>Your Question or Concept</label>
+          <textarea id="tutorInput" rows="3" placeholder="Example: Explain Fleming's Left-Hand Rule with an example..."></textarea>
+        </div>
+        <div style="margin-top:12px;">
+          <button class="btn" id="tutorBtn" onclick="runTutor()">Ask AI Tutor</button>
+        </div>
+        <div id="tutorOut" class="output-box" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: SCAN & SOLVE -->
+    <section id="view-scan" class="view">
+      <div class="card">
+        <h3>Scan & Solve — Photograph a Question</h3>
+        <p class="stat-sub" style="margin-bottom:14px;">Upload or capture a photo of any textbook math or science problem.</p>
+        <div class="field">
+          <label>Select or Capture Question Photo</label>
+          <input type="file" id="scanFile" accept="image/*" />
+        </div>
+        <div style="margin-top:12px;">
+          <button class="btn" id="scanBtn" onclick="runScan()">Solve Photo Question</button>
+        </div>
+        <div id="scanOut" class="output-box" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: SMART NOTES -->
+    <section id="view-notes" class="view">
+      <div class="card">
+        <h3>Smart Notes Generator</h3>
+        <p class="stat-sub" style="margin-bottom:14px;">Turn any chapter into exam-ready revision points.</p>
+        <div class="form-row">
+          <div class="field">
+            <label>Subject</label>
+            <input type="text" id="notesSub" value="Physical Science" />
+          </div>
+          <div class="field">
+            <label>Chapter / Topic</label>
+            <input type="text" id="notesTopic" placeholder="e.g., Light: Reflection and Refraction" />
+          </div>
+        </div>
+        <button class="btn" id="notesBtn" onclick="runNotes()">Generate Smart Notes</button>
+        <button class="btn btn-ghost no-print" onclick="window.print()">Print Notes</button>
+        <div id="notesOut" class="output-box" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: QUIZZES -->
+    <section id="view-quizzes" class="view">
+      <div class="card no-print">
+        <h3>Practice Quiz Generator</h3>
+        <p class="stat-sub" style="margin-bottom:14px;">Structured JSON generation prevents server 500 errors.</p>
+        <div class="form-row">
+          <div class="field">
+            <label>Subject</label>
+            <select id="qSub">
+              <option>Science</option><option>Mathematics</option><option>English</option><option>Social Science</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Topic</label>
+            <input type="text" id="qTopic" value="Chemical Reactions and Equations" />
+          </div>
+          <div class="field">
+            <label>MCQs</label>
+            <select id="qCount"><option value="3">3 Questions</option><option value="5" selected>5 Questions</option></select>
+          </div>
+        </div>
+        <button class="btn" id="quizBtn" onclick="runQuiz()">Generate Quiz</button>
+        <button class="btn btn-ghost" onclick="window.print()">Print Worksheet</button>
+      </div>
+      <div id="quizArea"></div>
+    </section>
+
+    <!-- VIEW 6: FORMULA LAB -->
+    <section id="view-formula" class="view">
+      <div class="card">
+        <h3>Formula Lab — Quick Reference & Calculator</h3>
+        <p class="stat-sub" style="margin-bottom:14px;">Works 100% offline for instant classroom revision.</p>
+        <div class="form-row">
+          <div class="q-card"><strong>Ohm's Law (Electricity)</strong><p>V = I × R &nbsp;|&nbsp; P = V × I = I²R</p></div>
+          <div class="q-card"><strong>Mirror & Lens Formula</strong><p>1/f = 1/v + 1/u (Mirror) &nbsp;|&nbsp; 1/f = 1/v - 1/u (Lens)</p></div>
+          <div class="q-card"><strong>Quadratic Formula</strong><p>x = [-b ± √(b² - 4ac)] / 2a</p></div>
+          <div class="q-card"><strong>Equations of Motion</strong><p>v = u + at &nbsp;|&nbsp; s = ut + ½at² &nbsp;|&nbsp; v² - u² = 2as</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 7: SCIENCE LAB -->
+    <section id="view-science" class="view">
+      <div class="card">
+        <h3>Interactive Science Lab — Simple Pendulum & Refraction</h3>
+        <p class="stat-sub" style="margin-bottom:12px;">Adjust pendulum length (L) to observe Time Period T = 2π√(L/g) live (100% offline).</p>
+        <div class="form-row">
+          <div class="field">
+            <label>Pendulum Length L: <span id="lenVal">1.0</span> m</label>
+            <input type="range" id="lenSlider" min="0.2" max="2.5" step="0.1" value="1.0" oninput="updatePendulum()" />
+          </div>
+          <div class="field">
+            <label>Calculated Time Period (T)</label>
+            <input type="text" id="periodOut" readonly value="2.01 seconds (g = 9.8 m/s²)" />
+          </div>
+        </div>
+        <canvas id="pendulumCanvas" width="700" height="240" style="width:100%; background:#0f172a; border-radius:12px;"></canvas>
+      </div>
+    </section>
+
+    <!-- VIEW 8: MIND MAPS -->
+    <section id="view-mindmap" class="view">
+      <div class="card">
+        <h3>Chapter Mind Map Generator</h3>
+        <p class="stat-sub" style="margin-bottom:14px;">Generate a structured concept tree to revise a chapter at a glance.</p>
+        <div class="form-row">
+          <div class="field">
+            <label>Chapter Name</label>
+            <input type="text" id="mmTopic" value="Life Processes (Nutrition, Respiration, Transportation, Excretion)" />
+          </div>
+        </div>
+        <button class="btn" id="mmBtn" onclick="runMindMap()">Build Mind Map</button>
+        <div id="mmOut" class="output-box" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 9: MY PROGRESS -->
+    <section id="view-progress" class="view">
+      <div class="card">
+        <h3>My Progress & School Profile</h3>
+        <p class="stat-sub" style="margin-bottom:14px;">Customize student/school display name and view saved learning stats.</p>
+        <div class="form-row">
+          <div class="field">
+            <label>Student or School Username</label>
+            <input type="text" id="profileName" value="govthighschoolkantamal" />
+          </div>
+        </div>
+        <button class="btn" onclick="saveProfile()">Update Name</button>
+        <button class="btn btn-ghost" onclick="resetProgress()">Reset Stats</button>
+      </div>
+    </section>
+  </main>
+
+<script>
+  const MODEL = "gemini-3.5-flash-lite";
+  const defaultStats = {
+    name: "govthighschoolkantamal",
+    sessions: 3,
+    today: 0,
+    best: 1,
+    quizzes: 0,
+    notes: 1,
+    doubts: 2,
+    scores: []
+  };
+
+  let stats = JSON.parse(localStorage.getItem("edusmart360_stats") || "null") || defaultStats;
+
+  function saveStats() {
+    localStorage.setItem("edusmart360_stats", JSON.stringify(stats));
+    renderDashboard();
+  }
+
+  function renderDashboard() {
+    document.getElementById("studentGreeting").textContent = `${stats.name}, ready to learn?`;
+    document.getElementById("profileName").value = stats.name;
+    document.getElementById("statSessions").textContent = stats.sessions;
+    document.getElementById("statToday").textContent = stats.today;
+    document.getElementById("statBest").textContent = stats.best;
+    document.getElementById("statQuizzes").textContent = stats.quizzes;
+    document.getElementById("statNotes").textContent = stats.notes;
+    document.getElementById("statDoubts").textContent = stats.doubts;
+
+    const pct = Math.min(100, Math.round((stats.sessions / 5) * 20));
+    document.getElementById("sessionRing").style.setProperty("--pct", pct);
+    document.getElementById("sessionPct").textContent = pct + "%";
+
+    if (stats.scores.length > 0) {
+      const avg = Math.round(stats.scores.reduce((a, b) => a + b, 0) / stats.scores.length);
+      document.getElementById("avgScoreText").textContent = avg + "%";
+      document.getElementById("avgScoreHint").textContent = `Based on ${stats.scores.length} completed quiz(zes)`;
+      document.getElementById("recentScoreMsg").textContent = "Recent Scores: " + stats.scores.map(s => s + "%").join(" → ");
+    }
+
+    // 14-day bars
+    const barsEl = document.getElementById("activityBars");
+    barsEl.innerHTML = "";
+    const pattern = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 72, Math.max(6, stats.today * 25)];
+    pattern.forEach((h, idx) => {
+      const b = document.createElement("div");
+      b.className = "bar" + (idx >= 12 ? " active" : "");
+      b.style.height = h + "px";
+      barsEl.appendChild(b);
+    });
+  }
+
+  function openView(name) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    document.getElementById("view-" + name).classList.add("active");
+    const activeNav = document.querySelector(`.nav-item[data-view="${name}"]`);
+    if (activeNav) activeNav.classList.add("active");
+  }
+
+  function saveKey() {
+    const k = document.getElementById("apiKey").value.trim();
+    localStorage.setItem("edusmart360_key", k);
+    alert(k ? "Free Gemini API Key saved!" : "Key cleared. Offline demo mode active.");
+  }
+
+  function saveProfile() {
+    stats.name = document.getElementById("profileName").value.trim() || "govthighschoolkantamal";
+    saveStats();
+    alert("Profile updated!");
+  }
+
+  function resetProgress() {
+    stats = { ...defaultStats, scores: [] };
+    saveStats();
+  }
+
+  function getContextPrefix() {
+    return `Class: ${document.getElementById("selClass").value}, Board: ${document.getElementById("selBoard").value}, Language: ${document.getElementById("selLang").value}. `;
+  }
+
+  async function callGemini(promptText, jsonMode = false, imageBase64 = null, mimeType = "image/jpeg") {
+    const key = localStorage.getItem("edusmart360_key") || document.getElementById("apiKey").value.trim();
+    if (!key) return null;
+
+    const parts = [{ text: promptText }];
+    if (imageBase64) {
+      parts.push({ inlineData: { mimeType, data: imageBase64 } });
+    }
+
+    const body = { contents: [{ parts }] };
+    if (jsonMode) body.generationConfig = { responseMimeType: "application/json", temperature: 0.3 };
+
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || "API Error " + res.status);
+    return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  }
+
+  // 1. AI Tutor
+  async function runTutor() {
+    const q = document.getElementById("tutorInput").value.trim();
+    if (!q) return;
+    const out = document.getElementById("tutorOut");
+    out.style.display = "block";
+    out.textContent = "Generating step-by-step explanation...";
+    try {
+      const ans = await callGemini(getContextPrefix() + "Explain clearly step-by-step for a school student: " + q);
+      out.textContent = ans || "Offline Sample Answer:\n1. Identify the given values and formula.\n2. Substitute values with standard SI units.\n3. Paste your free Google AI Studio key in the sidebar for live custom answers in Odia, English, or Hindi.";
+      stats.doubts++; stats.today++; stats.sessions++; saveStats();
+    } catch (e) { out.textContent = "Error: " + e.message; }
+  }
+
+  // 2. Scan & Solve
+  async function runScan() {
+    const fileInput = document.getElementById("scanFile");
+    const out = document.getElementById("scanOut");
+    if (!fileInput.files.length) { alert("Please select or capture a question photo first."); return; }
+    out.style.display = "block";
+    out.textContent = "Reading image and solving...";
+
+    const file = fileInput.files[0];
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64 = reader.result.split(",")[1];
+      try {
+        const ans = await callGemini(getContextPrefix() + "Read the question in this image and solve it step by step.", false, base64, file.type);
+        out.textContent = ans || "Paste your free Google AI Studio API key in the left sidebar to solve uploaded photos automatically.";
+        stats.doubts++; stats.today++; saveStats();
+      } catch (e) { out.textContent = "Error: " + e.message; }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // 3. Smart Notes
+  async function runNotes() {
+    const sub = document.getElementById("notesSub").value;
+    const topic = document.getElementById("notesTopic").value.trim() || "Light Reflection";
+    const out = document.getElementById("notesOut");
+    out.style.display = "block";
+    out.textContent = "Creating revision notes...";
+    try {
+      const ans = await callGemini(getContextPrefix() + `Create crisp bullet-point exam revision notes with key definitions and formulas for Subject: ${sub}, Chapter: ${topic}.`);
+      out.textContent = ans || `Sample Smart Notes — ${topic}:\n• Key Definitions & Laws\n• Important Formulas & Units\n• Exam-ready 2-mark & 5-mark points\n(Add your free Google AI Studio key in the sidebar to generate full notes for any chapter.)`;
+      stats.notes++; stats.today++; saveStats();
+    } catch (e) { out.textContent = "Error: " + e.message; }
+  }
+
+  // 4. Quizzes (Structured JSON -> Zero 500 Errors)
+  async function runQuiz() {
+    const sub = document.getElementById("qSub").value;
+    const topic = document.getElementById("qTopic").value.trim() || "General Science";
+    const count = parseInt(document.getElementById("qCount").value);
+    const area = document.getElementById("quizArea");
+    area.innerHTML = "<div class='card'>Generating quiz...</div>";
+
+    const prompt = getContextPrefix() + `Generate ${count} MCQs on Subject: ${sub}, Topic: ${topic}. Return valid JSON: {"questions":[{"q":"text","options":["A","B","C","D"],"ans":0,"exp":"1-sentence reason"}]}`;
+    try {
+      const raw = await callGemini(prompt, true);
+      const data = raw ? JSON.parse(raw) : {
+        questions: [
+          { q: "Which gas is released when dilute HCl reacts with Zinc metal?", options: ["Oxygen", "Hydrogen", "Nitrogen", "Carbon dioxide"], ans: 1, exp: "Zn + 2HCl → ZnCl₂ + H₂↑ (Hydrogen gas)." },
+          { q: "What is the SI unit of electrical resistance?", options: ["Volt", "Ampere", "Ohm", "Watt"], ans: 2, exp: "Resistance is measured in Ohms (Ω)." },
+          { q: "Which mirror is used as a rear-view mirror in vehicles?", options: ["Concave mirror", "Convex mirror", "Plane mirror", "Parabolic mirror"], ans: 1, exp: "Convex mirrors provide a wider field of view and erect diminished images." }
+        ]
+      };
+
+      let correct = 0, answered = 0;
+      area.innerHTML = "";
+      data.questions.forEach((item, i) => {
+        const card = document.createElement("div");
+        card.className = "q-card";
+        card.innerHTML = `<strong>${i + 1}. ${item.q}</strong>`;
+        item.options.forEach((opt, idx) => {
+          const b = document.createElement("button");
+          b.className = "opt-btn";
+          b.textContent = `${String.fromCharCode(65 + idx)}. ${opt}`;
+          b.onclick = () => {
+            if (b.parentElement.dataset.done) return;
+            b.parentElement.dataset.done = "1";
+            answered++;
+            if (idx === item.ans) { b.classList.add("correct"); correct++; }
+            else { b.classList.add("wrong"); card.querySelectorAll(".opt-btn")[item.ans].classList.add("correct"); }
+            const exp = document.createElement("p");
+            exp.style.cssText = "margin-top:8px; font-size:0.84rem; color:#475569;";
+            exp.textContent = "Explanation: " + item.exp;
+            card.appendChild(exp);
+
+            if (answered === data.questions.length) {
+              const scorePct = Math.round((correct / data.questions.length) * 100);
+              stats.quizzes++; stats.today++; stats.sessions++;
+              stats.scores.push(scorePct);
+              saveStats();
+            }
+          };
+          card.appendChild(b);
+        });
+        area.appendChild(card);
+      });
+    } catch (e) { area.innerHTML = `<div class='card'>Error: ${e.message}</div>`; }
+  }
+
+  // 5. Mind Maps
+  async function runMindMap() {
+    const topic = document.getElementById("mmTopic").value.trim();
+    const out = document.getElementById("mmOut");
+    out.style.display = "block";
+    out.textContent = "Building chapter mind map...";
+    try {
+      const ans = await callGemini(getContextPrefix() + `Create an ASCII tree mind map summarizing all subtopics and key terms of: ${topic}`);
+      out.textContent = ans || `${topic}\n ├── 1. Core Concepts & Definitions\n ├── 2. Key Processes / Formulas\n ├── 3. Real-Life Applications\n └── 4. Important Board Exam Questions`;
+    } catch (e) { out.textContent = "Error: " + e.message; }
+  }
+
+  // 6. Offline Science Lab Pendulum Animation
+  let pendLen = 1.0, pendTime = 0;
+  function updatePendulum() {
+    pendLen = parseFloat(document.getElementById("lenSlider").value);
+    document.getElementById("lenVal").textContent = pendLen.toFixed(1);
+    const T = 2 * Math.PI * Math.sqrt(pendLen / 9.8);
+    document.getElementById("periodOut").value = `${T.toFixed(2)} seconds (g = 9.8 m/s²)`;
+  }
+
+  function animatePendulum() {
+    const c = document.getElementById("pendulumCanvas");
+    if (c) {
+      const ctx = c.getContext("2d");
+      const omega = Math.sqrt(9.8 / pendLen);
+      pendTime += 0.03;
+      const angle = 0.45 * Math.cos(omega * pendTime);
+      const pxLen = 50 + pendLen * 65;
+      const ox = c.width / 2, oy = 25;
+      const bx = ox + Math.sin(angle) * pxLen;
+      const by = oy + Math.cos(angle) * pxLen;
+
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(ox - 50, oy); ctx.lineTo(ox + 50, oy); ctx.stroke();
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath(); ctx.arc(bx, by, 16, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(animatePendulum);
+  }
+
+  window.onload = () => {
+    const savedKey = localStorage.getItem("edusmart360_key");
+    if (savedKey) document.getElementById("apiKey").value = savedKey;
+    renderDashboard();
+    animatePendulum();
+  };
+</script>
+</body>
+</html>
